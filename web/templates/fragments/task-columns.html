@@ -1,0 +1,39 @@
+{{define "task-columns"}}
+<div class="kanban-columns">
+    <div class="kanban-col" id="col-todo">
+        <div class="col-header">
+            <span>📋 To Do</span>
+            <span class="count">{{len .Grouped.todo}}</span>
+        </div>
+        <ul class="task-list" data-status="todo">
+            {{range .Grouped.todo}}
+                {{template "task-card" .}}
+            {{end}}
+        </ul>
+    </div>
+
+    <div class="kanban-col" id="col-in_progress">
+        <div class="col-header">
+            <span>⚙️ In Progress</span>
+            <span class="count">{{len .Grouped.in_progress}}</span>
+        </div>
+        <ul class="task-list" data-status="in_progress">
+            {{range .Grouped.in_progress}}
+                {{template "task-card" .}}
+            {{end}}
+        </ul>
+    </div>
+
+    <div class="kanban-col" id="col-done">
+        <div class="col-header">
+            <span>✅ Done</span>
+            <span class="count">{{len .Grouped.done}}</span>
+        </div>
+        <ul class="task-list" data-status="done">
+            {{range .Grouped.done}}
+                {{template "task-card" .}}
+            {{end}}
+        </ul>
+    </div>
+</div>
+{{end}}

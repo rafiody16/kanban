@@ -1,0 +1,79 @@
+{{define "content"}}
+
+<div class="page-header">
+    <h1>Manajemen User</h1>
+</div>
+
+<div class="table-wrapper">
+
+<table class="user-table">
+
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Username</th>
+            <th>Nama</th>
+            <th>Role</th>
+            <th>Aksi</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+    {{range .Users}}
+        <tr>
+
+            <td>{{.ID}}</td>
+
+            <td>{{.Username}}</td>
+
+            <td>{{.Fullname}}</td>
+
+            <td>
+                <form action="/admin/users/{{.ID}}/role" method="POST">
+
+                    <select name="role">
+                        <option value="user" {{if eq .Role "user"}}selected{{end}}>
+                            User
+                        </option>
+
+                        <option value="admin" {{if eq .Role "admin"}}selected{{end}}>
+                            Admin
+                        </option>
+                    </select>
+
+                    <button type="submit">
+                        Simpan
+                    </button>
+
+                </form>
+            </td>
+
+            <td>
+
+                <form
+                    action="/admin/users/{{.ID}}"
+                    method="POST"
+                    onsubmit="return confirm('Hapus user?')"
+                >
+
+                    <input type="hidden" name="_method" value="DELETE">
+
+                    <button type="submit" class="danger-btn">
+                        Hapus
+                    </button>
+
+                </form>
+
+            </td>
+
+        </tr>
+    {{end}}
+
+    </tbody>
+
+</table>
+
+</div>
+
+{{end}}

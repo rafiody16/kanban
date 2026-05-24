@@ -1,0 +1,24 @@
+{{define "task-card"}}
+<li class="task-card priority-{{.Priority}}" id="task-{{.ID}}" data-id="{{.ID}}">
+    <div class="task-header">
+        <span class="priority-badge priority-{{.Priority}}">{{.Priority}}</span>
+        <button class="btn-delete"
+                hx-delete="/tasks/{{.ID}}"
+                hx-target="#task-{{.ID}}"
+                hx-swap="outerHTML"
+                hx-confirm="Yakin ingin menghapus task ini?"
+                title="Hapus Task">✕</button>
+    </div>
+    <h4>{{.Title}}</h4>
+    {{if .Description}}
+        <p>{{.Description}}</p>
+    {{end}}
+    
+    {{if .AssignedUser}}
+        <div class="assignee">👤 {{.AssignedUser.FullName}}</div>
+    {{end}}
+    {{if .DueDate}}
+        <div class="due-date">📅 {{.DueDate.Format "02 Jan 2006"}}</div>
+    {{end}}
+</li>
+{{end}}

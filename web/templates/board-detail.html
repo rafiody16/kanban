@@ -1,0 +1,212 @@
+{{define "content"}}
+<div class="board-detail">
+    <aside class="members-panel">
+        <h3>Team Members</h3>
+        <ul class="member-list" id="member-list">
+            {{range .Members}}
+            <li class="member-item" id="member-{{.UserID}}">
+                <div class="member-info">
+                    <span class="member-name">{{.User.Fullname}}</span>
+                    <span class="member-username">@{{.User.Username}}</span>
+                </div>
+
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="role-badge role-{{.Role}}">{{.Role}}</span>
+                
+                    {{if and (eq $.CurrentUserRole "owner") (ne .Role "owner")}}
+                    <button 
+                        class="btn-danger"
+                        onclick="removeMember({{$.BoardID}}, {{.UserID}}, '{{.User.Username}}', '{{.User.Fullname}}')">
+                        ✕
+                    </button>
+                    {{end}}
+                </div>
+            </li>
+            {{end}}
+        </ul>
+        {{if .NonMembers}}
+        <button class="btn-secondary" style="width: 100%; margin-top: 12px;" onclick="document.getElementById('modal-add-member').showModal()">+ Add Member</button>
+        {{end}}
+    </aside>
+
+    <div class="kanban-board"
+         hx-get="/boards/{{.BoardID}}/tasks"
+         hx-trigger="load"
+         hx-swap="innerHTML">
+        <p style="text-align: center; color: #888; margin-top: 40px;">Memuat tasks...</p>
+    </div>
+
+    <button class="fab" onclick="document.getElementById('modal-new-task').showModal()">+ New Task</button>
+</div>
+
+<dialog id="modal-new-task">
+    <h3>Tambah Task Baru</h3>
+    <form hx-post="/boards/{{.BoardID}}/tasks"
+          hx-target="#col-todo .task-list"
+          hx-swap="beforeend"
+          hx-on::after-request="this.reset(); document.getElementById('modal-new-task').close()">
+        
+        <input type="text" name="title" placeholder="Judul task (Contoh: Fix Login Bug)" required>
+        <textarea name="description" placeholder="Deskripsi detail..." rows="3"></textarea>
+        
+        <div style="margin-bottom: 16px;">
+            <label style="font-size: 13px; font-weight: 600; color: #5e6c84; margin-bottom: 6px; display: block;">Tenggat Waktu (Opsional):</label>
+            <input type="date" name="due_date" style="margin-bottom: 0;">
+        </div>
+        
+        <select name="priority">
+            <option value="low">Prioritas: Low</option>
+            <option value="normal" selected>Prioritas: Normal</option>
+            <option value="high">Prioritas: High</option>
+        </select>
+        
+        <input type="hidden" name="status" value="todo">
+        
+        <div class="dialog-actions">
+            <button type="button" class="btn-secondary" onclick="document.getElementById('modal-new-task').close()">Batal</button>
+            <button type="submit" class="btn-primary">Simpan Task</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="modal-add-member">
+    <h3>Undang Member</h3>
+    <p id="add-member-error" style="color: #e53e3e; font-size: 13px; display: none;"></p>
+    <form onsubmit="addMember(event, {{.BoardID}})">
+        <select id="select-user" required>
+            <option value="" disabled selected>Pilih user...</option>
+            {{range .NonMembers}}
+            <option value="{{.Username}}" data-fullname="{{.Fullname}}">{{.Fullname}} (@{{.Username}})</option>
+            {{end}}
+        </select>
+        <div class="dialog-actions">
+            <button type="button" class="btn-secondary" onclick="document.getElementById('modal-add-member').close()">Batal</button>
+            <button type="submit" class="btn-primary">Undang</button>
+        </div>
+    </form>
+</dialog>
+
+<script>
+async function addMember(e, boardID) {
+    e.preventDefault()
+    const select = document.getElementById('select-user')
+    const username = select.value
+    const fullname = select.options[select.selectedIndex].dataset.fullname
+    const errEl = document.getElementById('add-member-error')
+    errEl.style.display = 'none'
+
+    try {
+        const res = await fetch(`/api/boards/${boardID}/members`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ username })
+        })
+
+        if (!res.ok) {
+            const msg = await res.text()
+            errEl.textContent = msg || 'Gagal menambahkan member'
+            errEl.style.display = 'block'
+            return
+        }
+
+        // Tambah ke member list
+        const list = document.getElementById('member-list')
+        const li = document.createElement('li')
+        li.className = 'member-item'
+        li.innerHTML = `
+            <div class="member-info">
+                <span class="member-name">${fullname}</span>
+                <span class="member-username">@${username}</span>
+            </div>
+            <span class="role-badge role-member">member</span>
+        `
+        list.appendChild(li)
+
+        // Hapus opsi dari dropdown supaya tidak muncul lagi
+        select.options[select.selectedIndex].remove()
+        select.value = ''
+
+        // Sembunyikan tombol kalau semua user sudah jadi member
+        if (select.options.length <= 1) {
+            document.getElementById('modal-add-member').close()
+            document.querySelector('.btn-secondary[onclick*="modal-add-member"]').style.display = 'none'
+        } else {
+            document.getElementById('modal-add-member').close()
+        }
+    } catch(err) {
+        errEl.textContent = 'Terjadi kesalahan, coba lagi'
+        errEl.style.display = 'block'
+    }
+}
+
+async function removeMember(boardID, userID, username, fullname) {
+    if (!confirm(`Hapus ${fullname} dari board?`)) return
+
+    try {
+        const res = await fetch(`/api/boards/${boardID}/members/${userID}`, {
+            method: 'DELETE'
+        })
+
+        if (!res.ok) {
+            alert('Gagal menghapus member')
+            return
+        }
+
+        // Hapus dari UI
+        document.getElementById(`member-${userID}`).remove()
+
+        // Tambahkan kembali ke dropdown add member
+        const select = document.getElementById('select-user')
+
+        const option = document.createElement('option')
+        option.value = username
+        option.dataset.fullname = fullname
+        option.textContent = `${fullname} (@${username})`
+
+        select.appendChild(option)
+
+        // tampilkan tombol add member lagi kalau sebelumnya hilang
+        const addBtn = document.querySelector('.btn-secondary[onclick*="modal-add-member"]')
+        if (addBtn) {
+            addBtn.style.display = 'block'
+        }
+
+    } catch(err) {
+        alert('Terjadi kesalahan')
+    }
+}
+
+document.body.addEventListener('htmx:afterSwap', function(evt) {
+    if (evt.detail.target.classList.contains('kanban-board')) {
+        const taskLists = document.querySelectorAll('.task-list');
+        taskLists.forEach(list => {
+            new Sortable(list, {
+                group: 'kanban', 
+                animation: 150,
+                ghostClass: 'sortable-ghost',
+                onEnd: async function (evt) {
+                    const itemEl = evt.item; 
+                    const toList = evt.to; 
+                    
+                    const taskID = itemEl.getAttribute('data-id');
+                    const newStatus = toList.getAttribute('data-status');
+                    
+                    if (evt.from !== evt.to) {
+                        try {
+                            await fetch(`/tasks/${taskID}`, {
+                                method: 'PUT',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ status: newStatus })
+                            });
+                        } catch (error) {
+                            console.error("Gagal update:", error);
+                            location.reload(); 
+                        }
+                    }
+                }
+            });
+        });
+    }
+});
+</script>
+{{end}}

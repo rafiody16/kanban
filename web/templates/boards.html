@@ -1,0 +1,33 @@
+{{define "content"}}
+<div class="boards-page">
+    <div class="boards-header">
+        <h2>Papan Kerja Kamu</h2>
+        <button class="btn-primary" onclick="document.getElementById('modal-new-board').showModal()">+ Papan Baru</button>
+    </div>
+
+    <ul id="board-list">
+        {{if .Boards}}
+            {{range .Boards}}
+                {{template "board-item" .}}
+            {{end}}
+        {{else}}
+            <p style="color: #888; grid-column: 1 / -1;">Kamu belum memiliki papan kerja. Buat papan pertamamu sekarang!</p>
+        {{end}}
+    </ul>
+</div>
+
+<dialog id="modal-new-board">
+    <h3>Buat Papan Kerja Baru</h3>
+    <form hx-post="/boards"
+          hx-target="#board-list"
+          hx-swap="beforeend"
+          hx-on::after-request="this.reset(); document.getElementById('modal-new-board').close()">
+        <input type="text" name="name" placeholder="Nama Board (contoh: Proyek Skripsi)" required>
+        <textarea name="description" placeholder="Tujuan board ini dibuat..."></textarea>
+        <div class="dialog-actions">
+            <button type="button" class="btn-secondary" onclick="document.getElementById('modal-new-board').close()">Batal</button>
+            <button type="submit" class="btn-primary">Buat Papan</button>
+        </div>
+    </form>
+</dialog>
+{{end}}

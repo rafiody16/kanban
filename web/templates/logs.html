@@ -1,0 +1,60 @@
+{{define "content"}}
+<div class="logs-page">
+    <div class="logs-header">
+        <div>
+            <h2>{{.Title}}</h2>
+            <p class="subtitle">Riwayat aktivitas tugas pada papan kerja.</p>
+        </div>
+        
+        <a href="/boards" class="btn-secondary" style="text-decoration: none;">&larr; Kembali ke Boards</a>
+    </div>
+
+    <div class="log-container">
+        <table class="log-table">
+            <thead>
+                <tr>
+                    <th>Waktu</th>
+                    {{if .IsAdminView}}
+                    <th>User</th>
+                    {{end}}
+                    <th>Task</th>
+                    <th>Aksi</th>
+                    <th>Catatan Tambahan</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{if .Logs}}
+                    {{range .Logs}}
+                    <tr>
+                        <td class="log-time">{{.Timestamp.Format "02 Jan 2006, 15:04"}}</td>
+                        
+                        {{if $.IsAdminView}}
+                        <td><strong>{{.UserFullname}}</strong></td>
+                        {{end}}
+                        
+                        <td><span class="task-title">{{.TaskTitle}}</span></td>
+                        
+                        <td>
+                            <span class="action-badge action-{{.Action}}">
+                                {{if eq .Action "created"}}Dibuat
+                                {{else if eq .Action "updated"}}Diperbarui
+                                {{else if eq .Action "deleted"}}Dihapus
+                                {{else}}{{.Action}}{{end}}
+                            </span>
+                        </td>
+                        
+                        <td class="log-note">{{.Note}}</td>
+                    </tr>
+                    {{end}}
+                {{else}}
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 32px; color: #888;">
+                            Belum ada riwayat aktivitas yang tercatat.
+                        </td>
+                    </tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+{{end}}

@@ -1,0 +1,173 @@
+{{define "login.html"}}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login – Kanban</title>
+
+    <link rel="stylesheet" href="/static/app.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:'Inter',sans-serif;
+        }
+
+        body.auth-page{
+            min-height:100vh;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            background:
+                radial-gradient(circle at top left,#4f46e5 0%,transparent 30%),
+                radial-gradient(circle at bottom right,#06b6d4 0%,transparent 30%),
+                #0f172a;
+            padding:24px;
+        }
+
+        .auth-card{
+            width:100%;
+            max-width:420px;
+            background:rgba(255,255,255,0.08);
+            backdrop-filter:blur(14px);
+            border:1px solid rgba(255,255,255,0.12);
+            border-radius:24px;
+            padding:40px;
+            color:white;
+            box-shadow:0 20px 60px rgba(0,0,0,0.35);
+        }
+
+        .logo{
+            width:64px;
+            height:64px;
+            border-radius:18px;
+            background:linear-gradient(135deg,#6366f1,#06b6d4);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            font-size:28px;
+            margin:0 auto 20px;
+            font-weight:700;
+        }
+
+        h1{
+            text-align:center;
+            font-size:32px;
+            margin-bottom:8px;
+        }
+
+        .subtitle{
+            text-align:center;
+            color:#cbd5e1;
+            margin-bottom:32px;
+            font-size:15px;
+        }
+
+        .error{
+            background:#ef444420;
+            color:#fecaca;
+            border:1px solid #ef444450;
+            padding:12px;
+            border-radius:12px;
+            margin-bottom:18px;
+            font-size:14px;
+        }
+
+        form{
+            display:flex;
+            flex-direction:column;
+            gap:16px;
+        }
+
+        input{
+            width:100%;
+            padding:14px 16px;
+            border:none;
+            outline:none;
+            border-radius:14px;
+            background:rgba(255,255,255,0.08);
+            color:white;
+            font-size:15px;
+            border:1px solid transparent;
+            transition:.2s;
+        }
+
+        input::placeholder{
+            color:#94a3b8;
+        }
+
+        input:focus{
+            border-color:#6366f1;
+            background:rgba(255,255,255,0.12);
+        }
+
+        button{
+            margin-top:8px;
+            padding:14px;
+            border:none;
+            border-radius:14px;
+            background:linear-gradient(135deg,#6366f1,#4f46e5);
+            color:white;
+            font-weight:600;
+            font-size:15px;
+            cursor:pointer;
+            transition:.2s;
+        }
+
+        button:hover{
+            transform:translateY(-1px);
+            opacity:.95;
+        }
+
+        .bottom-text{
+            margin-top:24px;
+            text-align:center;
+            color:#cbd5e1;
+            font-size:14px;
+        }
+
+        .bottom-text a{
+            color:white;
+            font-weight:600;
+            text-decoration:none;
+        }
+
+        .bottom-text a:hover{
+            text-decoration:underline;
+        }
+    </style>
+</head>
+
+<body class="auth-page">
+    <div class="auth-card">
+
+        <div class="logo">K</div>
+
+        <h1>Selamat Datang</h1>
+        <p class="subtitle">Masuk ke Kanban Workspace</p>
+
+        {{if .Error}}
+            <div class="error">{{.Error}}</div>
+        {{end}}
+
+        <form action="/login" method="POST">
+            <input type="text" name="username" placeholder="Username" required>
+
+            <input type="password" name="password" placeholder="Password" required>
+
+            <button type="submit">Masuk</button>
+        </form>
+
+        <div class="bottom-text">
+            Belum punya akun?
+            <a href="/register">Daftar sekarang</a>
+        </div>
+
+    </div>
+</body>
+</html>
+{{end}}

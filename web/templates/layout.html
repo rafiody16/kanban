@@ -1,0 +1,35 @@
+{{define "layout"}}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kanban</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+    <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+    <nav>
+        <a href="/boards" class="brand"><strong>Kanban App</strong></a>
+        <div class="nav-links" style="margin-left: 24px;">
+            <a href="/logs/me" class="nav-link">Log</a>
+            
+            {{if .IsAdmin}}
+            <a href="/admin/logs" class="nav-link admin-link">Log Sistem (Admin)</a>
+            <a href="/admin/users" class="nav-link">
+                Manajemen User
+            </a>
+            {{end}}
+        </div>
+        <form action="/logout" method="POST" style="display:inline">
+            <button type="submit" class="btn-logout">Logout</button>
+        </form>
+    </nav>
+    <main>
+        {{template "content" .}}
+    </main>
+</body>
+</html>
+{{end}}
